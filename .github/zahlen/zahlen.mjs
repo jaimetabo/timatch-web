@@ -114,6 +114,33 @@ for (const s of SITES) {
     tage: await tageskurve(s.id),
   });
 }
+// Gesundheitscheck der Messung — bewusst nicht fatal: schlägt etwas fehl, steht der Grund im JSON.
+// Version: für die Update-Prüfung ("Matomo: Update-Prüfung"). Letzter Besuch: unterscheidet
+// „es kommt niemand" von „die Messung ist kaputt".
+async function sicher(q) {
+  try {
+    const body = new URLSearchParams({ ...q, format: "json", token_auth: TOKEN });
+    const res = await fetch(API, { method: "POST", body, signal: AbortSignal.timeout(60_000) });
+    const json = JSON.parse(await res.text());
+    if (json && json.result === "error") return { fehler: json.message };
+    return json;
+  } catch (e) { return { fehler: String(e.message || e) }; }
+}
+const version = await sicher({ module: "API", method: "API.getMatomoVersion" });
+ergebnis.matomo = {
+  version: version && version.value ? String(version.value) : null,
+  versionsfehler: version && version.fehler ? version.fehler : undefined,
+  letzte_besuche: [],
+};
+for (const s of SITES) {
+  const r = await sicher({ module: "API", method: "Live.getLastVisitsDetails", idSite: s.id, period: "range", date: `${tag(berlinHeute, -90)},${berlinHeute}`, filter_limit: 1 });
+  const v = Array.isArray(r) ? r[0] : null;
+  ergebnis.matomo.letzte_besuche.push({
+    website: s.name,
+    zeitpunkt_utc: v ? (v.serverDate && v.serverTimePretty ? `${v.serverDate} ${v.serverTimePretty}` : null) : null,
+    fehler: r && r.fehler ? r.fehler : undefined,
+  });
+}
 writeFileSync("zahlen.json", JSON.stringify(ergebnis));
 
 // Kurze Übersicht für Menschen; die Deutung schreibt die Routine.
