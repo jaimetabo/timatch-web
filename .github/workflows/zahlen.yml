@@ -1,14 +1,16 @@
 name: Zahlen der Woche
 
-# Holt sonntags früh die Wochenwerte von timatch.de und app.timatch.de aus unserem Matomo und
-# legt sie als Kommentar in das Issue mit dem Label `zahlen-daten`. Die Claude-Routine
-# „Timatch: Zahlen der Woche" liest sie danach, schreibt den Bericht und schickt die Push-Nachricht.
+# Holt die Wochenwerte von timatch.de und app.timatch.de aus unserem Matomo und legt sie als
+# Kommentar in das Issue mit dem Label `zahlen-daten`. Gestartet wird der Lauf ausschließlich von der
+# Claude-Routine „Timatch: Zahlen der Woche" (sonntags 08:00 UTC) per workflow_dispatch; sie wartet,
+# liest den Kommentar, schreibt den Bericht und schickt die Push-Nachricht.
+# Bewusst KEIN `schedule:` mehr: GitHub startet Cron-Läufe oft stundenlang verspätet (zuletzt 4–6 h).
+# Die Routine hatte dann schon selbst gestartet, und der verspätete Cron-Lauf lief ein zweites Mal —
+# doppelte Läufe, doppelte Kommentare, doppelte Benachrichtigungen.
 # Das Lese-Token (Matomo-Benutzer `timatch-bericht`, nur Ansicht auf Website 2 und 3) liegt als
 # Secret MATOMO_TOKEN im Repo — nie im Code und nie im Prompt der Routine.
 
 on:
-  schedule:
-    - cron: "30 5 * * 0"   # sonntags 05:30 UTC = 06:30 Berlin (Winter) / 07:30 (Sommer)
   workflow_dispatch:
 
 concurrency: { group: zahlen, cancel-in-progress: false }

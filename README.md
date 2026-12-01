@@ -53,9 +53,13 @@ Query eingestellt — nur für diese Sites, nicht für die ganze Instanz. Do Not
 Control und der Schalter auf der Datenschutzseite (`localStorage["timatch-messung"] = "aus"`)
 schalten die Zählung ab. Darum steht in der CSP `connect-src https://jaimetaboada.com` statt
 `'none'`; `script-src` bleibt `'self'`. Die iPhone-App misst nichts, „Data Not Collected" bleibt.
-Jeden Sonntag holt `.github/workflows/zahlen.yml` die Wochenwerte (Secret `MATOMO_TOKEN`, Benutzer
-`timatch-bericht`, nur Lesezugriff auf 2 und 3) in das Issue mit dem Label `zahlen-daten`; eine
-Claude-Routine fasst sie danach zusammen und schickt eine Push-Nachricht.
+Jeden Sonntag startet die Claude-Routine „Timatch: Zahlen der Woche" `.github/workflows/zahlen.yml`
+per `workflow_dispatch` (kein Cron mehr in der Action — GitHub startet Cron-Läufe oft stundenlang
+verspätet, das führte zu doppelten Läufen). Die Action holt die Wochenwerte (Secret `MATOMO_TOKEN`,
+Benutzer `timatch-bericht`, nur Lesezugriff auf 2 und 3) samt Matomo-Version und letztem Besuch je
+Website in das Issue mit dem Label `zahlen-daten`; die Routine fasst sie danach zusammen und schickt
+eine Push-Nachricht. Die Routine „Matomo: Update-Prüfung" vergleicht die Version aus diesem
+Kommentar mit der aktuellen Matomo-Version.
 
 Seit es das freiwillige Timatch-Konto, Anmelden mit Apple/Google und Pro-Käufe übers Konto gibt
 (September 2026), stimmt „Data Not Collected" für die App nur noch ohne Konto. Die Angaben zum
